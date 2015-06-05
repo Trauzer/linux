@@ -2650,6 +2650,10 @@ static struct mmc_blk_data *mmc_blk_alloc_req(struct mmc_card *card,
 	if (area_type & (MMC_BLK_DATA_AREA_RPMB | MMC_BLK_DATA_AREA_BOOT))
 		md->disk->flags |= GENHD_FL_NO_PART;
 
+	/* If the card is locked, reads fail, so skip partition scanning. */
+	if (mmc_card_locked(card))
+		md->disk->flags |= GENHD_FL_NO_PART;
+
 	/*
 	 * As discussed on lkml, GENHD_FL_REMOVABLE should:
 	 *
