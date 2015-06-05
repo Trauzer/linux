@@ -2498,6 +2498,11 @@ enum mmc_issued mmc_blk_mq_issue_rq(struct mmc_queue *mq, struct request *req)
 	struct mmc_host *host = card->host;
 	int ret;
 
+	if (mmc_card_locked(card)) {
+		blk_mq_end_request(req, BLK_STS_OK);
+		return MMC_REQ_FINISHED;
+	}
+
 	ret = mmc_blk_part_switch(card, md->part_type);
 	if (ret)
 		return MMC_REQ_FAILED_TO_START;
