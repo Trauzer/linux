@@ -2353,10 +2353,8 @@ static int mmc_key_instantiate(struct key *key,
 	char *payload;
 
 	if (prep->datalen <= 0 || prep->datalen > MMC_PASSWORD_MAX ||
-	    !prep->data) {
-		pr_warn("Invalid data\n");
+	    !prep->data)
 		return -EINVAL;
-	}
 
 	payload = kmalloc(prep->datalen, GFP_KERNEL);
 	if (!payload)

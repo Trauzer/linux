@@ -10,6 +10,13 @@
 
 #include <linux/types.h>
 
+/* MMC_LOCK_UNLOCK modes */
+#define MMC_LOCK_MODE_ERASE	(1 << 3)
+#define MMC_LOCK_MODE_LOCK	(1 << 2)
+#define MMC_LOCK_MODE_UNLOCK	(0 << 2)
+#define MMC_LOCK_MODE_CLR_PWD	(1 << 1)
+#define MMC_LOCK_MODE_SET_PWD	(1 << 0)
+
 enum mmc_busy_cmd {
 	MMC_BUSY_CMD6,
 	MMC_BUSY_ERASE,
@@ -37,6 +44,10 @@ int mmc_spi_read_ocr(struct mmc_host *host, int highcap, u32 *ocrp);
 int mmc_spi_set_crc(struct mmc_host *host, int use_crc);
 int mmc_bus_test(struct mmc_card *card, u8 bus_width);
 int mmc_can_ext_csd(struct mmc_card *card);
+#ifdef CONFIG_MMC_LOCK
+int mmc_lock_unlock(struct mmc_card *card, struct mmc_password *password,
+		    int mode);
+#endif
 int mmc_switch_status(struct mmc_card *card, bool crc_err_fatal);
 bool mmc_prepare_busy_cmd(struct mmc_host *host, struct mmc_command *cmd,
 			  unsigned int timeout_ms);
