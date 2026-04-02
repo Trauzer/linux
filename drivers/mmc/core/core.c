@@ -2351,16 +2351,20 @@ static int mmc_key_instantiate(struct key *key,
 			       struct key_preparsed_payload *prep)
 {
 	char *payload;
+	int ret;
 
 	if (prep->datalen <= 0 || prep->datalen > MMC_PASSWORD_MAX ||
 	    !prep->data)
 		return -EINVAL;
 
-	payload = kmalloc(prep->datalen, GFP_KERNEL);
+	ret = key_payload_reserve(key, prep->datalen);
+	if (ret < 0)
+		return ret;
+
+	payload = kmemdup(prep->data, prep->datalen, GFP_KERNEL);
 	if (!payload)
 		return -ENOMEM;
-	memcpy(payload, prep->data, prep->datalen);
-	key->payload.data = payload;
+	key->payload.data[0] = payload;
 	key->datalen = prep->datalen;
 	return 0;
 }
@@ -2368,7 +2372,7 @@ static int mmc_key_instantiate(struct key *key,
 /* dispose of the data dangling from the corpse of a mmc key */
 static void mmc_key_destroy(struct key *key)
 {
-	kfree(key->payload.data);
+	kfree(key->payload.data[0]);
 }
 
 struct key_type key_type_mmc = {
@@ -2394,7 +2398,7 @@ int mmc_get_password(struct mmc_card *card, struct mmc_password *password)
 		return PTR_ERR(mmc_key);
 	}
 	dev_dbg(&card->dev, "Found matching key\n");
-	memcpy(&password->password, mmc_key->payload.data,
+	memcpy(&password->password, mmc_key->payload.data[0],
 	       mmc_key->datalen);
 	password->length = mmc_key->datalen;
 	key_put(mmc_key);
