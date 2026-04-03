@@ -2429,12 +2429,20 @@ int mmc_unlock_card(struct mmc_card *card)
 		return stat;
 	}
 	stat = mmc_lock_unlock(card, &password, MMC_LOCK_MODE_UNLOCK);
-	if (stat)
+	if (stat) {
 		pr_warn("%s: Password failed to unlock card\n",
 			mmc_hostname(card->host));
-	else
-		mmc_card_clear_locked(card);
-	return stat;
+		return stat;
+	}
+
+	mmc_card_clear_locked(card);
+
+	stat = mmc_lock_unlock(card, &password, MMC_LOCK_MODE_CLR_PWD);
+	if (stat)
+		pr_warn("%s: Card unlocked, but failed to clear password\n",
+			mmc_hostname(card->host));
+
+	return 0;
 }
 
 #else /* CONFIG_MMC_LOCK */
